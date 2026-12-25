@@ -21,9 +21,9 @@
 - **Delete anything before you empty the bin.** Until then, everything can be put back.
 - **Go online.** The app cannot see the internet, and nobody can see your folders. [Privacy](https://majidh4444.github.io/moving-day/privacy.html)
 
-## Windows will warn you
+## Edge and Windows will warn you
 
-Moving Day is new and not signed yet, so Windows does not know it. Choose **More info**, then **Run anyway**. On a PC with Smart App Control switched on, Windows does not let it start at all.
+Moving Day is new and not signed yet, so they do not know it. In Edge, choose **Keep**, then **Show more** and **Keep anyway**. When you open the file, choose **More info**, then **Run anyway**. On a PC with Smart App Control switched on, Windows does not let it start at all.
 
 To check that you have the real file, compare its SHA-256 with this one (version 1.3.0):
 

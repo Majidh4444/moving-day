@@ -237,6 +237,66 @@ summary:focus-visible {
   background: #ffd873;
   box-shadow: 0 0 22px #ffd873;
 }
+.next {
+  scroll-margin: 20px;
+  outline: none;
+}
+.hero .next,
+.plain .next {
+  padding: 40px 0 0;
+}
+.next h2 {
+  font-size: clamp(26px, 2.6vw, 34px);
+}
+.next ol {
+  grid-template-columns: repeat(3, 1fr);
+}
+.next .pic {
+  height: 136px;
+}
+.next .fine {
+  margin: 22px 0 0;
+}
+.asks {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  width: min(100%, 258px);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.asks span {
+  display: flex;
+  gap: 8px;
+}
+.asks b,
+.pic .asks i {
+  width: auto;
+  height: auto;
+  background: none;
+  font: 600 14px var(--sign);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  padding: 4px 12px;
+}
+.asks b {
+  background: var(--sun);
+}
+.asks.blue {
+  background: #0b61b5;
+  color: #fff;
+}
+.asks.blue b {
+  color: var(--ink);
+}
+.asks u {
+  background: var(--sun);
+  color: var(--ink);
+  padding: 0 5px;
+  font-size: 14px;
+}
 .roads {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -365,6 +425,9 @@ footer {
     grid-template-columns: 1fr 1fr;
     row-gap: 44px;
   }
+  .next ol {
+    grid-template-columns: repeat(3, 1fr);
+  }
   #try iframe {
     display: none;
   }
@@ -382,7 +445,8 @@ footer {
   body {
     font-size: 17px;
   }
-  .steps ol {
+  .steps ol,
+  .next ol {
     grid-template-columns: 1fr;
   }
   .steps li {
