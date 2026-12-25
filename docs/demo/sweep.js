@@ -29,7 +29,7 @@ function sweepUp() {
   trip.classList.toggle('lots', list.length > 14);
   T.b = T.sweep = list;
   T.link.remove();
-  T.old.firstChild.textContent = 'Old places';
+  T.old.firstChild.textContent = 'Old folders';
   T.old.querySelector('code').textContent =
     shells === list.length ? 'Only hidden links and loose files are left in them' : 'What is left in them, and what lies in the open';
   T.new.firstChild.textContent = files ? `${rooms.map(id => room[id].name).join(' and ')}, on the shelf Loose files` : 'Your house';
@@ -45,10 +45,10 @@ function sweepUp() {
       spot.append(p.chip);
     }
   }
-  T.title.textContent = 'Sweep up the old places?';
+  T.title.textContent = 'Tidy what is left in the old folders?';
   T.say.textContent = [
     shells
-      ? `${many(shells, 'folder')} ${shells === 1 ? 'is' : 'are'} only ${shells === 1 ? 'an empty shell' : 'empty shells'} now. I hide ${shells === 1 ? 'it' : 'them'}, so your drive looks tidy and the old addresses keep working.`
+      ? `${many(shells, 'folder')} ${shells === 1 ? 'is' : 'are'} empty now, apart from hidden links. I hide ${shells === 1 ? 'it' : 'them'}, so your drive looks tidy and the old addresses keep working.`
       : '',
     files ? `${many(files, 'loose file')} ${files === 1 ? 'gets' : 'get'} a shelf in the house, without a link at the old address.` : '',
     'Nothing gets deleted, and you can put it all back.',
@@ -56,7 +56,7 @@ function sweepUp() {
   ]
     .filter(Boolean)
     .join(' ');
-  choose(shut, ['Sweep up', brush, true]);
+  choose(shut, ['Tidy the old folders', brush, true]);
   if (!trip.open) trip.showModal();
 }
 async function brush() {
@@ -68,7 +68,7 @@ async function brush() {
     right = T.new.querySelector('.spot'),
     done = [];
   for (const p of list) {
-    T.title.textContent = `Sweeping ${p.name}`;
+    T.title.textContent = `Tidying ${p.name}`;
     T.say.textContent = 'Do not open these folders until this is done.';
     p.shell.scrollIntoView({ block: 'nearest' });
     try {
@@ -90,7 +90,7 @@ async function brush() {
   draw();
   catchUp();
   const { files, shells } = tally(done);
-  T.title.textContent = done.length ? 'Swept up' : 'Nothing has changed';
+  T.title.textContent = done.length ? 'The old folders are tidy' : 'Nothing has changed';
   T.say.textContent =
     (done.length
       ? [
@@ -127,7 +127,7 @@ async function unbrush() {
   T.busy = false;
   await lookOld();
   T.title.textContent = bad ? 'Not everything is back' : 'Everything is back';
-  T.say.textContent = bad ? dot(bad) : 'The old places are in sight again, with their loose files.';
+  T.say.textContent = bad ? dot(bad) : 'The old folders are in sight again, with their loose files.';
   for (const p of T.sweep) {
     p.shell.classList.remove('swept');
     if (p.chip && !bad) p.shell.after(p.chip);

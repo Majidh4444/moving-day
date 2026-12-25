@@ -211,13 +211,16 @@ const land = $('#land');
     if (!land.hidden) lay();
   });
   open();
+  // the page shows the button before it works, and before the settings are known: it waits for both
+  const ready = () => ($('#begin').disabled = false);
   ask('start').then(d => {
     INFO = { ...INFO, ...d };
     if (INFO.old && INFO.site) {
-      const b = el('button', 'newer', 'This version is older than six weeks. Is there a newer one?');
+      const b = el('button', 'newer', 'This version is more than a week old. Is there a newer one?');
       b.onclick = () => ask('link', { to: 'update' });
       land.querySelector('.pitch').append(b);
     }
+    ready();
     if (window.DEMO?.now) begin();
-  });
+  }, ready);
 })();

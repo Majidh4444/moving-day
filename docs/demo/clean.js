@@ -2,10 +2,10 @@
 // The clean-out: a pile for each kind of thing that nobody needs, one block for so many MB. What is ticked flies into the bin, and only emptying the bin deletes.
 const C = { items: [], state: '', clear: false, unit: 2 ** 30 };
 const KINDS = [
-  ['parts', 'Project parts', 'Programs make them again', '#5b9dff'],
+  ['parts', 'Project libraries', 'npm or pip brings them back', '#5b9dff'],
   ['temp', 'Temporary files', 'Programs left them behind', '#b49bf0'],
-  ['copies', 'Double files', 'The other copy stays', '#ffc933'],
-  ['unpacked', 'Unpacked archives', 'Their content stays', '#ff8a5c'],
+  ['copies', 'Duplicate files', 'The other copy stays', '#ffc933'],
+  ['unpacked', 'ZIPs, unpacked', 'What was in them stays', '#ff8a5c'],
   ['setups', 'Setup files', 'You can download them again', '#43c59a'],
   ['left', 'Empty folders', 'And dead shortcuts', '#ff8fb8'],
 ].map(([id, name, why, c]) => ({ id, name, why, c }));
@@ -34,11 +34,14 @@ SCENES.clean = {
         all = C.items.length,
         small = l.length && sum(l) < 2 ** 20;
       if (!all)
-        return words3(['Nothing to throw out', 'I found no old project parts, double files or leftovers. This PC is clean.'], [goOn()]);
+        return words3(
+          ['Nothing to throw out', 'I found no libraries of old projects, no duplicates and no leftovers.' + kept1()],
+          [goOn()],
+        );
       words3(
         [
           l.length ? `Throw out ${small ? 'the leftovers' : size(sum(l))}?` : 'What can go?',
-          'Click a pile to look through it. It all goes into a bin first, so you can take it back out. Only emptying the bin deletes.',
+          'Click a pile to look through it. It all goes into the bin of Moving Day first, and you can take it back out until you empty the bin.',
         ],
         [
           ['Not now', leaveScene],
@@ -61,10 +64,12 @@ SCENES.clean = {
       words3(
         [
           `${size(SUM.skip.bytes)} in the bin`,
-          'Nothing is deleted yet. Have a look at your things first if you like: the bin waits, even if you close Moving Day.',
+          'Nothing is deleted yet. Open a few projects and photos first: the bin waits, even if you close Moving Day.' +
+            (SUM.skip.away ? ` Drive ${SUM.skip.away}: is not connected, so its things wait for it.` : ''),
         ],
         [
-          ['Take it all back out', unToss],
+          ['Take it all back out', () => unToss()],
+          ['See what is in it', inside1],
           ['Look for more', () => sniff()],
           ['Empty the bin', sure, true],
         ],
@@ -138,6 +143,7 @@ async function sniff() {
     C.items = d.items;
     C.noList = d.noList;
     C.inUse = d.busy;
+    C.yours = d.yours;
     if (!C.items.length && !SUM.skip.n) C.clear = true;
     C.state = 'choose';
     piles();
@@ -181,7 +187,7 @@ function piles() {
     b.disabled = !l.length;
     b.append(k.stack);
     k.num = el('b');
-    k.tick = el('button', 'tick', '✓');
+    k.tick = el('button', 'goes');
     k.tick.hidden = !l.length;
     k.tick.setAttribute('aria-label', `Throw out: ${k.name}`);
     k.tick.onclick = () => {
@@ -191,20 +197,24 @@ function piles() {
       SCENES.clean.say();
     };
     const foot = el('div', 'foot');
-    foot.append(k.tick, k.num, el('h3', '', k.name), el('small', '', l.length ? k.why : 'Nothing found'));
+    foot.append(k.num, k.tick, el('h3', '', k.name), el('small', '', l.length ? k.why : 'Nothing found'));
     e.append(b, foot);
     C.piles.append(e);
     bricks(k);
     for (const x of k.stack.children) x.style.animationDelay = (d += 16) + 'ms';
   }
-  const kept = [
-    C.inUse ? `${many(C.inUse, 'project')} in use ${C.inUse === 1 ? 'keeps' : 'keep'} all parts` : '',
-    C.noList ? `${C.noList} more ${C.noList === 1 ? 'keeps' : 'keep'} theirs, because nothing says how to make them again` : '',
-  ]
-    .filter(Boolean)
-    .join('. ');
-  C.piles.append(el('p', 'unit', `One block is ${size(C.unit)}.${kept ? ` ${kept}.` : ''}`));
+  C.piles.append(el('p', 'unit', `One block is ${size(C.unit)}.${kept1()}`));
 }
+/// What the clean-out leaves alone, and why.
+const kept1 = () => {
+  const n = (C.noList || 0) + (C.yours || 0); // nothing says how to get them back, or files of the user's own are in them
+  return (
+    (C.inUse ? ` ${many(C.inUse, 'project')} in use ${C.inUse === 1 ? 'keeps' : 'keep'} everything.` : '') +
+    (n
+      ? ` ${n}${C.inUse ? ' more' : n === 1 ? ' project' : ' projects'} ${n === 1 ? 'keeps its' : 'keep their'} libraries, to be safe.`
+      : '')
+  );
+};
 /// Ticked blocks are solid, the others only an outline.
 function bricks(k) {
   const l = of(k),
@@ -216,7 +226,7 @@ function bricks(k) {
   k.num.textContent = !l.length ? '–' : k.id === 'left' && all < 2 ** 20 ? count(l.reduce((s, j) => s + j.n, 0)) : size(on || all);
   if (on && on < all) k.num.append(el('em', '', `of ${size(all)}`));
   k.tick.setAttribute('aria-pressed', l.length > 0 && l.every(j => j.tick) ? 'true' : l.some(j => j.tick) ? 'mixed' : 'false');
-  k.tick.textContent = l.some(j => j.tick) ? (l.every(j => j.tick) ? '✓' : '–') : '';
+  k.tick.textContent = !l.some(j => j.tick) ? 'Keep' : l.every(j => j.tick) ? 'To the bin' : 'Some go';
 }
 // ---- looking through one pile ----
 const sheet1 = dialog('through', 'through-title');
@@ -229,10 +239,12 @@ function through(k) {
       'said',
       {
         parts:
-          'Libraries and build files of projects you have not used for two weeks. Your own code stays, and each line says how to get the parts back.',
+          'Libraries and build files, such as node_modules and venv, of projects you have not used for two weeks. Your own code stays, and each line says how to get them back.',
         temp: 'Files that programs keep to work faster, or forgot to delete.',
-        copies: 'Files that exist twice. Every byte is compared before one of them goes, and the other one stays.',
-        unpacked: 'ZIP files whose whole content also lies next to them, unpacked. Every byte is compared before one goes.',
+        copies:
+          'Files that exist twice. Every byte is compared before one of them goes, and once more before the bin is emptied. The other one stays.',
+        unpacked:
+          'ZIP files whose whole content also lies next to them, unpacked. Every byte is compared, and once more before the bin is emptied.',
         setups: 'Programs do not need these after they are installed. Keep the ones you could not download again.',
         left: 'Empty folders, files that Office forgot, and shortcuts that lead nowhere.',
       }[k.id],
@@ -362,6 +374,78 @@ function heapUp(bytes, n) {
   C.piles.className = 'piles waiting1';
   C.piles.replaceChildren(el('b', '', count(n)), el('span', '', n === 1 ? 'thing waits in the bin' : 'things wait in the bin'));
 }
+/// The bin from inside: one thing can come back out alone, and a thing on a drive that no longer exists can be forgotten.
+async function inside1() {
+  const h = el('h2', '', 'In the bin'),
+    said = el('p', 'said', 'Take out what you still need. The rest waits here.'),
+    rows = el('div', 'rows'),
+    acts = el('div', 'acts');
+  h.id = 'through-title';
+  let changed = false;
+  const show = d => {
+    SUM.skip = d.skip;
+    h.textContent = d.items.length ? `In the bin: ${size(d.skip.bytes)}` : 'The bin is empty';
+    rows.replaceChildren(
+      ...d.items.map(j => {
+        const r = el('div', 'one own1'),
+          t = el('span', 'txt'),
+          k = KINDS.find(k => k.id === j.kind);
+        r.style.setProperty('--c', k?.c ?? '#fff');
+        t.append(el('b', '', j.label), el('small', '', j.away ? `Drive ${j.away}: is not connected` : (k?.name ?? '')));
+        if (j.where) t.append(el('code', '', j.where));
+        r.title = (j.some ?? []).join('\n') + (j.n > (j.some?.length ?? 0) ? `\nand ${count(j.n - j.some.length)} more` : '');
+        const act1 = (text, what, warn) =>
+          button([
+            text,
+            async e => {
+              if (warn && !e.target.dataset.sure) {
+                e.target.dataset.sure = 1;
+                e.target.textContent = 'Sure?';
+                said.textContent = warn;
+                return;
+              }
+              for (const b of rows.querySelectorAll('button')) b.disabled = true;
+              try {
+                show(await ask(what, { id: j.id }));
+                changed = true;
+                said.textContent = what === 'forget' ? `${j.label} is off the list.` : `${j.label} is back in its place.`;
+              } catch (x) {
+                said.textContent = dot(x.message);
+                for (const b of rows.querySelectorAll('button')) b.disabled = false;
+              }
+            },
+          ]);
+        r.append(
+          t,
+          el('em', '', j.bytes ? size(j.bytes) : ''),
+          j.away
+            ? act1(
+                'Forget it',
+                'forget',
+                `Only do this if drive ${j.away}: is gone for good. Moving Day can not put ${j.label} back after that.`,
+              )
+            : act1('Take it out', 'unthrow'),
+        );
+        return r;
+      }),
+    );
+  };
+  try {
+    show(await ask('bin'));
+  } catch (e) {
+    said.textContent = dot(e.message);
+  }
+  acts.append(button(['Close', () => sheet1.close(), true]));
+  sheet1.replaceChildren(h, said, rows, acts);
+  sheet1.onclose = async () => {
+    sheet1.onclose = null;
+    if (!changed || S.scene !== 'clean') return;
+    await catchUp();
+    SCENES.clean.open();
+  };
+  sheet1.showModal();
+  rows.scrollTop = 0;
+}
 async function unToss() {
   words3(['Taking it all back out', 'Every thing goes back to its place.'], []);
   WORK.busy = true;
@@ -373,7 +457,14 @@ async function unToss() {
   }
   WORK.busy = false;
   await catchUp();
-  if (bad) return words3(['Not everything is back', dot(bad)], [['Close', leaveScene, true]]);
+  if (bad)
+    return words3(
+      ['Not everything is back', dot(bad)],
+      [
+        ['Close', leaveScene],
+        ['See what is in it', inside1, true],
+      ],
+    );
   stand();
   await sniff();
 }
@@ -397,7 +488,7 @@ function sure() {
     el(
       'p',
       'said',
-      `${many(SUM.skip.n, 'thing')} with ${many(SUM.skip.files, 'file')}. This cannot be undone, and it does not go through the Recycle Bin.`,
+      `${many(SUM.skip.n, 'thing')} with ${many(SUM.skip.files, 'file')}. This cannot be undone, and it does not go through the Recycle Bin of Windows. Every duplicate is compared once more: if its other copy has changed, it goes back to its place.`,
     ),
     acts,
   );
@@ -409,8 +500,9 @@ async function haulAway() {
   const was = SUM.drives,
     all = C.in.children.length,
     bytes = SUM.skip.bytes;
-  words3(['Emptying the bin', 'You can keep watching. Many small files take a while.'], []);
+  words3(['Emptying the bin', 'Duplicates are compared once more first. Many small files take a while.'], []);
   let bad,
+    saved = 0,
     freed = 0;
   C.onProgress = p => {
     const f = p.done / Math.max(1, p.all);
@@ -419,7 +511,7 @@ async function haulAway() {
     while (C.in.children.length > Math.ceil(all * (1 - f)) && C.in.children.length > 1) C.in.lastChild.remove();
   };
   try {
-    freed = (await ask('empty')).freed;
+    ({ freed, saved } = await ask('empty'));
   } catch (e) {
     bad = e.message;
   }
@@ -442,10 +534,15 @@ async function haulAway() {
   C.piles.className = 'piles free1';
   C.piles.replaceChildren(el('b', '', size(freed)), el('span', '', 'free again'));
   C.sum.replaceChildren();
-  C.tub.classList.add('away');
+  C.tub.classList.toggle('away', !SUM.skip.n);
   gauge(was);
   words3(
-    [`${size(freed)} free again`, 'The truck took the bin away. If a project needs its parts again, its own tools bring them back.'],
+    [
+      `${size(freed)} free again`,
+      saved
+        ? `${many(saved, 'file')} went back to ${saved === 1 ? 'its' : 'their'} place, because the other copy has changed since.`
+        : 'If you open an old project again, npm install or pip install brings its libraries back.',
+    ],
     [goOn()],
   );
 }

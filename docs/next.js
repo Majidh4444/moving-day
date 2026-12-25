@@ -16,7 +16,7 @@
       });
     }
     const fine = document.querySelector('.hero .fine');
-    if (fine) fine.textContent = 'It runs on Windows 10 and 11, so send the link to yourself. The film below shows how it works.';
+    if (fine) fine.textContent = 'It runs on Windows, so send the link to yourself. The film below shows how it works.';
     return;
   }
 
@@ -40,7 +40,10 @@
     <p class="fine">Is there no “Run anyway”? Then Smart App Control is switched on, and Windows does not start new apps. Please leave it on: a signed version is planned.</p>`;
   for (const a of buttons)
     a.addEventListener('click', () => {
-      document.querySelector('.buttons').after(strip);
+      const near = a.closest('.buttons') ?? document.querySelector('.buttons'),
+        hero = near.closest('.hero');
+      if (hero) hero.append(strip);
+      else near.after(strip);
       strip.focus({ preventScroll: true });
       strip.scrollIntoView({ block: 'nearest' });
     });

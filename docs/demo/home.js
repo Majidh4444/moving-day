@@ -69,13 +69,16 @@ SCENES.home = {
   say() {
     if (!body.classList.contains('awake')) return;
     words3(
-      ['Your PC is tidy', 'Moved, named and cleaned. The picture for your friends shows numbers and rooms, and no folder names.'],
+      [
+        'Your folders are tidy',
+        'The picture for your friends shows numbers and rooms, and no folder names. Loose files in Downloads and on the Desktop are still where you left them.',
+      ],
       [
         ['Back to the day', leaveScene],
         ['Copy the picture', () => share('copy')],
         ['Save the picture', () => share('save')],
         ...(INFO.site ? [['Tell me how it went', () => ask('link', { to: 'feedback' })]] : []),
-        ['Open my house', openHouse, true],
+        INFO.get ? ['Get it for my PC', () => ask('get'), true] : ['Open my house', openHouse, true], // the website's demo has no house to open
       ],
     );
   },
@@ -244,7 +247,7 @@ function picture() {
     for (let i = 0; i < (k ? used : 0); i++) x.fillRect(rx + px - 5, ry + 30 + dy + lane * (i + 1) - 9, rw - px * 2 + 10, 6);
     x.fillStyle = r.boxes.length ? ink : '#9aa6cc';
     x.font = `600 23px ${sign}`;
-    x.fillText(r.name, rx + px - 2, ry + 27);
+    x.fillText(r.sign.firstChild.textContent, rx + px - 2, ry + 27);
     x.restore();
     x.strokeStyle = ink;
     x.lineWidth = 5;
@@ -296,7 +299,9 @@ function picture() {
   x.textAlign = 'right';
   x.fillStyle = '#8f9bca';
   x.font = `600 20px ${sign}`;
-  x.fillText('Moving Day', W - 34, H - 16);
+  // Whoever sees the picture should be able to find the app.
+  const web = (INFO.site || INFO.web || '').replace(/^https:\/\/|\/$/g, '');
+  x.fillText('Moving Day' + (web ? ', free at ' + web : ''), W - 34, H - 16);
   return c;
 }
 function item(x, id, px, py, w, h, i, ink) {

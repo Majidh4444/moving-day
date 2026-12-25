@@ -1,5 +1,17 @@
 # Changes
 
+## 1.3.1
+
+**Please update if you have an older version.** In rare cases, 1.3.0 could throw out or delete a file that you still need.
+
+- **Clean leaves your own files alone.** Files that you put inside a project's library folder, such as `venv`, stay. If Moving Day is not sure, it does not offer the folder at all.
+- **The bin forgets nothing.** You can look inside and take single things out. If the drive they came from is not connected, they wait for it. Before a duplicate is deleted, its other copy is compared once more.
+- **"Delete old copies" checks first.** If files are missing at the new place, the old copy stays.
+- **You see what is a plan and what is real.** Before anything has moved, the house says so, and you can start with just one folder.
+- **Programs stay in sight.** Folders of Steam, Docker and other tools are no longer hidden unless you ask for it.
+- **Better rooms and names.** Folders full of pictures go to Photos, whatever their name is, and there are fewer needless new names.
+- **A clear warning when you uninstall** while something still waits in the bin.
+
 ## 1.3.0
 
 - **Safer on other people's PCs.** Folders that a sync program looks after, such as OneDrive, Dropbox, Google Drive, Nextcloud or Syncthing, stay where they are. Moving one could delete files in the cloud or on another PC.

@@ -8,7 +8,9 @@ window.DEMO = (() => {
   const first = copy(pc.boxes),
     moved = {},
     info = {
-      version: '1.3.0',
+      version: '1.3.1',
+      web: 'majidh4444.github.io/moving-day',
+      get: true,
       asked: true,
       school: 'Northfield',
       work: 'Acme',
@@ -27,7 +29,8 @@ window.DEMO = (() => {
   const find = p => pc.boxes.find(b => b.path === p),
     NAMES = { photos: 'Photos', projects: 'Projects', college: 'College', learning: 'Learning', papers: 'Papers', work: 'Work' },
     SHELF = { photos: 'Albums', projects: 'Code', college: 'Coursework', learning: 'Courses', papers: 'Documents', work: 'Acme' };
-  const seen = () => copy({ home: pc.home, ai: pc.ai, system: 'C', boxes: pc.boxes, moved, waiting, places: places() }),
+  const seen = () =>
+      copy({ home: pc.home, ai: pc.ai, system: 'C', boxes: pc.boxes, moved, waiting, places: places(), held: [], others: false }),
     chats = b => ({ claude: b.chats?.Claude ?? 0, codex: b.chats?.Codex ?? 0, copilot: b.chats?.Copilot ?? 0 }),
     crosses = b => b.path[0] !== b.to[0];
   // An old place is a folder that all of its boxes have left. Alex's drive has a rental contract lying in the open, too.
@@ -64,10 +67,10 @@ window.DEMO = (() => {
   // What stands around the house, and what nobody needs. Alex has a few programs, an old disk image, and a sister.
   const GB = 2 ** 30,
     YARD0 = [
-      ['Steam', 'hide', 'a program keeps its things here', 1, 38, 9120],
-      ['Docker', 'hide', 'a program keeps its things here', 1, 21, 2],
-      ['VMs', 'hide', 'a program keeps its things here', 1, 44, 6],
-      ['.pnpm-store', 'hide', 'a program keeps its things here', 1, 1.2, 9999],
+      ['Steam', 'stay', 'a program keeps its things here', 1, 38, 9120],
+      ['Docker', 'stay', 'a program keeps its things here', 1, 21, 2],
+      ['VMs', 'stay', 'a program keeps its things here', 1, 44, 6],
+      ['.pnpm-store', 'stay', 'a program keeps its things here', 1, 1.2, 9999],
       ['old_models', 'hide', 'it is empty', 0, 0, 0],
       ['Setups', 'Installers', 'setup files', 0, 9.4, 61],
       ['ISOs', 'Installers', 'setup files', 0, 6.1, 2],
@@ -80,7 +83,7 @@ window.DEMO = (() => {
       to,
       why,
       tool: !!tool,
-      ask: to === 'stay',
+      ask: to === 'stay' && !tool,
       bytes: g * GB,
       files,
       house: false,
@@ -220,7 +223,7 @@ window.DEMO = (() => {
         case 'letgo': {
           const freed = waiting.bytes;
           waiting = { n: 0, bytes: 0 };
-          return copy({ freed, waiting });
+          return copy({ freed, stay: [], waiting });
         }
         case 'choose': {
           const old = first.find(x => x.path === b.path);
@@ -340,7 +343,7 @@ window.DEMO = (() => {
             tell('sniffing', { folders: Math.round(3180 * (i / 14) ** 1.3), now: pc.boxes[(i * 11) % pc.boxes.length].to });
           }
           junk = JUNK().filter(j => !gone.has(j.label) && !skip.some(s => s.label === j.label));
-          return copy({ items: junk, noList: 1, busy: 3, skip: inSkip() });
+          return copy({ items: junk, noList: 1, busy: 3, yours: 1, skip: inSkip() });
         case 'throw': {
           await nap(160);
           const j = junk.find(j => j.id === d.id);
@@ -349,9 +352,11 @@ window.DEMO = (() => {
           return copy({ bytes: j.bytes, skip: inSkip() });
         }
         case 'unthrow':
-          await nap(500);
-          skip = [];
-          return { skip: inSkip() };
+          await nap(d?.id ? 200 : 500);
+          skip = d?.id ? skip.filter(j => j.id !== d.id) : [];
+          return copy({ items: skip, skip: inSkip() });
+        case 'bin':
+          return copy({ items: skip, skip: inSkip() });
         case 'empty': {
           const all = inSkip().bytes;
           for (let i = 1; i <= 16; i++) {
@@ -361,13 +366,16 @@ window.DEMO = (() => {
           freed += all;
           for (const j of skip) gone.add(j.label);
           skip = [];
-          return copy({ freed: all, skip: inSkip() });
+          return copy({ freed: all, saved: 0, skip: inSkip() });
         }
         case 'sums':
           return sums();
         case 'lit':
           lit = true;
           return sums();
+        case 'get':
+          window.top.location.href = new URL('../index.html#get', location.href).href;
+          return null;
         case 'picture':
           if (d.how === 'copy') throw Error('In the app, this copies the picture');
           {

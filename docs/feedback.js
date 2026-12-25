@@ -69,6 +69,7 @@
           answers: [
             ['Did it tidy your PC?', chosen('tidy')],
             away ? ['What held you back?', chosen('why')] : ['If you could not use it any more', chosen('gone')],
+            ['Would pay for', chosen('pay')],
           ],
           ask: 'What should be better',
           words,
@@ -91,7 +92,13 @@
       ? `Something went wrong${answers[0][1] ? ` (${answers[0][1]})` : ''}.`
       : answers
           .filter(a => a[1])
-          .map(a => (a[0].startsWith('Did') ? `Did it tidy my PC? ${a[1]}.` : `${a[1]}.`))
+          .map(a =>
+            a[0].startsWith('Did')
+              ? `Did it tidy my PC? ${a[1]}.`
+              : a[0].startsWith('Would')
+                ? `Would pay for: ${a[1].toLowerCase()}.`
+                : `${a[1]}.`,
+          )
           .join(' ');
     return [start, words, facts].filter(Boolean).join('\n\n').slice(0, 275);
   }

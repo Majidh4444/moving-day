@@ -12,13 +12,15 @@ const ROOMS = [
   { id: 'work', name: 'Work', c: '#b49bf0', then: 'Work gets its own room, apart from everything personal.' },
 ];
 const askList = () => [
-  ['college', INFO.school ? `Is it for ${INFO.school}?` : 'Is it for school or college?'],
+  ...(schooled() ? [['college', INFO.school ? `Is it for ${INFO.school}?` : 'Is it for school or college?']] : []),
   ['photos', 'Did I take it with a camera?'],
   ['projects', 'Am I building it myself?'],
   ['learning', 'Am I learning from it?'],
   ['papers', 'Does it prove who I am or what I did?'],
   ['work', INFO.work ? `Is it for ${INFO.work}?` : 'Is it for my job?'],
 ];
+/// Not everybody goes to college. Without anything for it, this room is just the attic.
+const schooled = () => !!INFO.school || room.college.boxes.length > 0;
 const THINGS = [
   ['Holiday photo', 'photos', 'Trips'],
   ['App idea', 'projects', 'Web and apps'],
@@ -115,7 +117,11 @@ function fill(d) {
   for (const r of ROOMS) {
     r.boxes = boxes.filter(b => b.room === r.id);
     r.shelves = [];
-    r.sub.textContent = HOME + '\\' + r.name;
+    if (r.id === 'college') {
+      r.sign.firstChild.textContent = r.step.title = schooled() ? r.name : 'Attic';
+      r.bare.textContent = schooled() ? 'Nothing for this room yet' : 'Empty';
+    }
+    r.sub.textContent = schooled() || r.id !== 'college' ? HOME + '\\' + r.name : '';
     for (const b of r.boxes) {
       let s = r.shelves.find(s => s.name === b.shelf);
       if (!s) r.shelves.push((s = { name: b.shelf, piles: [] }));
@@ -452,7 +458,7 @@ function draw(delay) {
   if (!$('#run').hidden) run();
   $('#compare').hidden = !all || !!S.open || !!S.scene;
   for (const e of $('#compare').children)
-    ((e.textContent = e.dataset.v === 'today' ? (lived() ? 'Before' : 'Today') : lived() ? 'Now' : 'Tidy'),
+    ((e.textContent = e.dataset.v === 'today' ? (lived() ? 'Before' : 'Today') : lived() ? 'Now' : 'Plan'),
       e.setAttribute('aria-pressed', (e.dataset.v === 'today') === S.compare));
   $('#steps').hidden = S.mode === 'today' || !!S.scene;
   flow(next);
@@ -582,7 +588,7 @@ function say(next, all) {
     p = $('#say p');
   acts.replaceChildren();
   const btn = (t, f, main) => {
-    const b = el('button', main ? 'main' : '', t);
+    const b = el('button', main === true ? 'main' : main || '', t);
     b.onclick = f;
     acts.append(b);
     return b;
@@ -618,8 +624,22 @@ function say(next, all) {
     const places = new Set(boxes.map(b => parent(b.path))).size,
       most = Math.max(0, ...boxes.map(b => b.pile.length));
     if (!boxes.length) {
-      text('This PC is already tidy', 'I found no folders of yours to sort. Copy some onto this PC and look again.');
-      btn('Look again', () => look(), true);
+      text('No folders to sort', 'I found no folders of yours that need a room. I can still look for what nobody needs.');
+      btn('Look again', () => arrive());
+      btn('Clean out', () => scene('clean'), true);
+      return;
+    }
+    if (!lived() && !boxes.some(b => movable(b) || (!b.room && !b.stay))) {
+      const c = boxes.filter(b => b.stay === 'cloud').length;
+      text(
+        c === boxes.length ? 'Your folders live in a cloud drive' : 'Nothing here has to move',
+        (c
+          ? `${INFO.cloud ?? 'Your cloud drive'} looks after ${c === 1 ? 'this folder' : `these ${c} folders`} and copies every change to your other devices, so I leave ${c === 1 ? 'it' : 'them'} alone. `
+          : 'Every folder is where it belongs, or you are working on it. ') +
+          'I can still look for what nobody needs, outside of the cloud.',
+      );
+      if (after()) btn('Show me the house', start);
+      btn('Clean out', () => scene('clean'), true);
       return;
     }
     text(
@@ -630,10 +650,11 @@ function say(next, all) {
           ? ` I am not sure about ${lost === 1 ? 'the one' : `the ${lost}`} marked with a question mark: click ${lost === 1 ? 'it' : 'them'} to choose a room.`
           : ''),
     );
-    offer(btn);
+    if (S.compare || Object.keys(LIVE.moved).length) offer(btn);
+    else if (projects1().length) btn('Move just one project', pickOne);
     if (S.compare)
       btn(
-        'Back to tidy',
+        lived() ? 'Back to now' : 'Back to the plan',
         () => {
           S.compare = false;
           draw();
@@ -645,22 +666,27 @@ function say(next, all) {
   }
   if (all && lived()) return onward(text, btn);
   if (all) {
-    const freed = boxes.filter(b => b.path[0] !== b.to[0] && !b.stay && b.path[0] === INFO.system).reduce((a, b) => a + b.mb, 0);
+    const n = boxes.filter(b => movable(b) && LIVE.moved[b.path]).length,
+      all1 = boxes.filter(movable).length;
     text(
-      'Everything has one address',
-      `One house in ${HOME}${freed > 200 ? `, and ${INFO.system}: gets ${gb(freed)} back` : ''}. Click a room to step inside, or something new on the left to see where it goes.` +
+      n ? `${n} of ${many(all1, 'folder')} ${n === 1 ? 'has' : 'have'} moved` : 'This is the plan. Nothing has moved yet',
+      `${n ? 'The house shows how it will look at the end' : `One house in ${HOME}, a room for each kind of thing`}. Click a room to see what goes into it, and a box to choose another room.` +
         (lost
           ? ` ${many(lost, 'folder')} I was not sure about ${lost === 1 ? 'stays' : 'stay'} where ${lost === 1 ? 'it is' : 'they are'}.`
           : ''),
     );
-    offer(btn);
-    btn('Start over', () => {
-      S.done.clear();
-      S.mode = 'today';
-      S.next = after()?.id;
-      S.last = null;
-      draw();
-    });
+    btn(
+      'Start over',
+      () => {
+        S.done.clear();
+        S.mode = 'today';
+        S.next = after()?.id;
+        S.last = null;
+        draw();
+      },
+      'quiet',
+    );
+    offer(btn, true);
     return;
   }
   const r = room[next],
@@ -731,14 +757,43 @@ function card(b) {
 
 // ---- from now on: a new thing falls past the questions until one says yes ----
 let falling = false;
+const ICON = {
+  room: '<path d="M4 25 V13 L16 4 L28 13 V25 Z" fill="#ffc933"/><path d="M13 25 V17 h6 V25" fill="#fff"/>',
+  link: '<path d="M3 16 h18" stroke-dasharray="4 4"/><path d="M19 9 L28 16 L19 23 Z" fill="#43c59a"/>',
+  chat: '<path d="M4 5 H28 V20 H15 L8 27 V20 H4 Z" fill="#5b9dff"/><path d="M9 10.5 h14 M9 15 h9" stroke="#fff"/>',
+  back: '<path d="M27 25 V15 a6 6 0 0 0 -6 -6 H9" fill="none"/><path d="M12 2 L3 9 L12 16 Z" fill="#ff8a5c"/>',
+};
+/// Before the first move the left side says what the button will do. The questions for new things come when the house is real.
 function run() {
-  const e = $('#run');
+  const e = $('#run'),
+    kind = lived() ? 'ask' : 'plan';
   e.style.width = stage.clientWidth * 0.39 - 34 + 'px';
-  if (built) return;
-  built = true;
+  if (built === kind) return;
+  built = kind;
+  e.className = kind;
+  e.replaceChildren(el('h3', '', kind === 'plan' ? 'When you press the button' : 'Where do I save something new?'));
+  if (kind === 'plan') {
+    const l = el('div', 'will');
+    for (const [i, t, w] of [
+      ['room', 'One room moves at a time', 'You start each one, and you can stop after any folder.'],
+      ['link', 'Old addresses keep working', 'A hidden link leads from the old place to the new one.'],
+      ...(boxes.some(b => b.chats) ? [['chat', 'AI chats come along', 'Claude, Codex and Copilot chats open at the new address.']] : []),
+      ['back', 'You can put it all back', 'Every folder goes back to where it was, with one click.'],
+    ]) {
+      const p = el('div', 'step1'),
+        x = el('div'),
+        pic = svg('svg', { viewBox: '0 0 32 30', 'aria-hidden': 'true' });
+      pic.innerHTML = ICON[i];
+      x.append(el('b', '', t), el('span', '', w));
+      p.append(pic, x);
+      l.append(p);
+    }
+    e.append(l);
+    return;
+  }
   const tray = el('div', 'tray'),
     ol = el('ol');
-  for (const t of THINGS) {
+  for (const t of THINGS.filter(t => t[1] !== 'college' || schooled())) {
     const b = el('button', 'thing', t[0]);
     b.onclick = () => drop(t, b);
     tray.append(b);
@@ -753,7 +808,7 @@ function run() {
   const li = el('li');
   li.dataset.id = 'none';
   li.style.setProperty('--c', '#fff');
-  li.append(el('span', 'q', 'None of these?'), el('span', 'wire'), el('span', 'door', 'Delete later'));
+  li.append(el('span', 'q', 'None of these?'), el('span', 'wire'), el('span', 'door', 'Leave it'));
   ol.append(li);
   e.append(tray, ol);
 }
@@ -803,11 +858,11 @@ async function drop([name, id, shelf], from) {
   await wait(200);
   t.remove();
   falling = false;
-  if (!full() || S.open || S.compare) return;
-  $('#say h2').textContent = id ? `${name}: ${room[id].name}` : `${name}: use it, then delete it`;
+  if (!full() || S.open || S.compare || S.scene) return;
+  $('#say h2').textContent = id ? `${name}: ${room[id].name}` : `${name}: leave it in Downloads`;
   $('#say p').textContent = id
     ? `Save it in ${[HOME, room[id].name, shelf ?? INFO.workShelf].join('\\')}`
-    : 'You can always download it again.';
+    : 'You need it once. The clean-out finds old ones, and you decide what goes.';
 }
 
 for (const e of $('#compare').children)

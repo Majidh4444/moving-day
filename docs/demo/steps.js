@@ -29,7 +29,7 @@ const yardOf = () => [...new Set(YARD.things.map(x => x.path[0].toUpperCase()))]
 const DID = {
   move: () => lived() && !old().length && !beside().length,
   name: () => lived() && !tagged().length,
-  clean: () => lived() && !SUM.skip.n && !LIVE.waiting.n && (SUM.freed > 0 || C.clear),
+  clean: () => !SUM.skip.n && (SUM.freed > 0 || C.clear),
   home: () => SUM.lit,
 };
 const STEPS = [
@@ -51,8 +51,9 @@ function drawPath() {
     const did = DID[s.id]();
     s.el.classList.toggle('did', did);
     s.el.firstChild.textContent = did ? '✓' : s.n;
-    s.el.disabled = s.id !== 'move' && !lived();
-    s.el.title = s.el.disabled ? 'When every box is in its room' : '';
+    // Cleaning out works at any time. Names and the evening need folders that have moved.
+    s.el.disabled = s.id === 'name' ? !lived() && !tagged().length : s.id === 'home' && !lived();
+    s.el.title = s.el.disabled ? (s.id === 'name' ? 'After the first folders have moved' : 'When every box is in its room') : '';
     if (s.id === at) s.el.setAttribute('aria-current', 'step');
     else s.el.removeAttribute('aria-current');
   }
@@ -66,16 +67,16 @@ function next4() {
     return {
       step: 'move',
       head: 'Every box is in its room',
-      text: 'Now the old places: empty shells and a few loose files are left there.',
-      button: 'Sweep up',
+      text: 'Now the old folders: some are empty, and a few loose files are left in others.',
+      button: 'Tidy the old folders',
       go: sweepUp,
     };
   if (b)
     return {
       step: 'move',
       head: 'What still stands around your house',
-      text: `${many(SUM.now, 'thing')} ${SUM.now === 1 ? 'is' : 'are'} in sight when you open drive ${yardOf()}. Most of them do not have to be.`,
-      button: `Tidy drive ${yardOf()}`,
+      text: `${many(SUM.now, 'thing')} ${SUM.now === 1 ? 'is' : 'are'} in sight when you open drive ${yardOf()}. Setup files and other people’s folders can go into one folder each.`,
+      button: `Tidy the top of drive ${yardOf()}`,
       go: () => scene('yard'),
     };
   if (n) {
@@ -90,17 +91,7 @@ function next4() {
       go: () => scene('name'),
     };
   }
-  if (LIVE.waiting.n && !SUM.skip.n && (SUM.freed > 0 || C.clear))
-    return {
-      step: 'clean',
-      head: 'One more thing: the originals',
-      text: `${size(LIVE.waiting.bytes)} on the old drive ${LIVE.waiting.n === 1 ? 'was' : 'were'} copied to your house, and every byte was compared.`,
-      button: `Free ${size(LIVE.waiting.bytes)}`,
-      go: () => {
-        leaveScene();
-        letGo();
-      },
-    };
+
   if (!DID.clean())
     return SUM.skip.n
       ? {
@@ -113,7 +104,7 @@ function next4() {
       : {
           step: 'clean',
           head: 'Next: what nobody needs',
-          text: 'Old project parts, temporary files, double photos, empty folders. I look, you decide.',
+          text: 'Libraries of old projects, temporary files, duplicate photos, empty folders. I look, you decide.',
           button: 'Clean out',
           go: () => scene('clean'),
         };
@@ -136,7 +127,11 @@ function onward(text, btn) {
     btn(s.button, s.go, true);
     return;
   }
-  text('Your PC is tidy', 'Click a room to step inside, or something new on the left to see where it goes.');
+  text(
+    'Your folders are tidy',
+    'Click a room to step inside, or something new on the left to see where it goes. New files still land in Downloads and on the Desktop, so look again once a month.',
+  );
+  if (LIVE.waiting.n) btn(copies1(), letGo, 'quiet');
   btn('Open my house', openHouse);
   btn('Home in the evening', () => scene('home'), true);
 }
@@ -150,6 +145,7 @@ async function scene(id) {
   if (S.busy || T.busy || WORK.busy || looking) return;
   $('#card').hidden = true;
   if (S.scene && SCENES[S.scene].leave) SCENES[S.scene].leave();
+  if (!S.scene) S.from = lived() ? null : { mode: S.mode, open: S.open, compare: S.compare, done: new Set(S.done) };
   S.mode = 'plan';
   S.open = null;
   S.compare = false;
@@ -165,14 +161,15 @@ function leaveScene() {
   if (WORK.busy || !S.scene) return;
   SCENES[S.scene].leave?.();
   S.scene = null;
+  if (S.from && !lived()) Object.assign(S, S.from); // back to the pile or the plan, whichever it was
+  S.from = null;
   wall.replaceChildren();
   draw();
 }
 /// What is done, and what stands around the house? Asked again after every step.
 async function catchUp() {
-  if (!lived()) return;
   try {
-    YARD = await ask('yard');
+    if (lived()) YARD = await ask('yard');
     SUM = await ask('sums');
     if (!S.busy) draw();
   } catch {}
@@ -215,7 +212,7 @@ const goOn = () => {
   const s = next4();
   return s
     ? [s.button, () => (s.step === 'move' && s.go === sweepUp ? (leaveScene(), sweepUp()) : s.go()), true]
-    : ['Back to the house', leaveScene, true];
+    : [lived() ? 'Back to the house' : 'Back to my folders', leaveScene, true];
 };
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.scene && !document.querySelector('dialog[open]')) leaveScene();

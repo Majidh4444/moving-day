@@ -154,12 +154,16 @@ async function go(b) {
   T.say.textContent =
     `${many(c.files, 'file')}, ${size(c.bytes)}. ${n ? `Its ${n === 1 ? 'chat comes' : 'chats come'} along, so you can carry on where you stopped. ` : ''}` +
     (c.copy
-      ? `It goes to drive ${b.to[0]}:, so it is copied and every byte is compared. The original waits on ${b.path[0]}: until you let it go.`
+      ? `It goes to drive ${b.to[0]}:, so it is copied and every byte is compared. The old copy stays on ${b.path[0]}: until you delete it.`
       : 'A hidden link stays at the old address, so nothing that uses it breaks. You can put it back any time.') +
-    (c.near ? ` It goes straight into ${room[b.room].name} without a shelf, because the names inside are long.` : '');
+    (c.near ? ` It goes straight into ${room[b.room].name} without a shelf, because the names inside are long.` : '') +
+    (opens(b) ? ` ${openTo(b)}` : '');
   choose(other(b), shut, ['Move it for real', () => real(b), true]);
 }
 const dot = w => w.replace(/\.?$/, '.');
+/// Your own user folder is closed for other accounts. A second drive usually is not.
+const opens = b => !!INFO.others && b.path[0] === INFO.system && b.to[0] !== INFO.system,
+  openTo = b => `Other people with an account on this PC can open folders on ${b.to[0]}:, but not in your user folder on ${b.path[0]}:.`;
 function stuck(b, why) {
   T.bar.hidden = true;
   T.title.textContent = `${b.label} cannot move yet`;
@@ -341,7 +345,7 @@ async function goRoom(r) {
   for (const b of [...no.map(x => x[0]), ...pro]) T.items.find(e => e.box === b).classList.add('no');
   T.say.textContent =
     (T.fit.length
-      ? `${many(T.fit.length, 'folder')}, ${many(files, 'file')}, ${size(bytes)}. ${chats ? `${many(chats, 'AI chat')} ${chats === 1 ? 'comes' : 'come'} along. ` : ''}Nothing gets deleted, and you can put it all back. ${copies > 2 ** 28 ? `${size(copies)} of it goes to another drive, which takes a while. ` : ''}${near.length ? `${near.length > 2 ? `${near.length} folders` : near.join(' and ')} ${near.length === 1 ? 'goes' : 'go'} straight into ${r.name} without a shelf, because the names inside are long. ` : ''}`
+      ? `${many(T.fit.length, 'folder')}, ${many(files, 'file')}, ${size(bytes)}. ${chats ? `${many(chats, 'AI chat')} ${chats === 1 ? 'comes' : 'come'} along. ` : ''}Nothing gets deleted, and you can put it all back. ${copies > 2 ** 28 ? `${size(copies)} of it goes to another drive, which takes a while. ` : ''}${T.fit.some(opens) ? openTo(T.fit.find(opens)) + ' ' : ''}${near.length ? `${near.length > 2 ? `${near.length} folders` : near.join(' and ')} ${near.length === 1 ? 'goes' : 'go'} straight into ${r.name} without a shelf, because the names inside are long. ` : ''}`
       : '') +
     tell(no) +
     (pro.length ? `${many(pro.length, 'project')} with AI chats ${pro.length === 1 ? 'waits' : 'wait'} for Moving Day Pro.` : '');
@@ -440,16 +444,17 @@ function ready(r) {
   ]);
 }
 
-// ---- originals that wait on the old drive ----
+// ---- old copies that wait on the drive they came from ----
+const copies1 = () => `Delete old copies on ${INFO.system ?? 'C'}: (${size(LIVE.waiting.bytes)})`;
 function letGo() {
   const w = LIVE.waiting,
     d = $('#small') ?? dialog('small', 'small-title');
   d.replaceChildren(
-    el('h2', '', `Free ${size(w.bytes)}?`),
+    el('h2', '', `Delete ${size(w.bytes)} of old copies?`),
     el(
       'p',
       'said',
-      `${w.n === 1 ? 'One original waits' : `${w.n} originals wait`} on the old drive. Each was copied to its new address, and every byte was compared. If everything works, you can delete ${w.n === 1 ? 'it' : 'them'} now. This cannot be undone, but the moved folders stay as they are.`,
+      `${w.n === 1 ? 'One folder' : `${w.n} folders`} went to another drive, and the old ${w.n === 1 ? 'copy is' : 'copies are'} still on the first one. Open a few of the moved folders before you delete ${w.n === 1 ? 'it' : 'them'}. This deletes for good and does not go through the bin.`,
     ),
   );
   d.firstChild.id = 'small-title';
@@ -457,7 +462,7 @@ function letGo() {
   acts.append(
     button(['Keep them for now', () => d.close(), true]),
     button([
-      `Delete ${w.n === 1 ? 'the original' : `the ${w.n} originals`}`,
+      `Delete ${w.n === 1 ? 'the old copy' : `the ${w.n} old copies`}`,
       async e => {
         e.target.disabled = true;
         try {
@@ -467,7 +472,12 @@ function letGo() {
           mark();
           draw();
           await catchUp();
-          $('#say p').textContent = `${size(r.freed)} is free again. ` + $('#say p').textContent;
+          $('#say p').textContent =
+            `${size(r.freed)} is free again. ` +
+            (r.stay?.length
+              ? `The old ${r.stay.length === 1 ? 'copy' : 'copies'} of ${r.stay.slice(0, 3).join(', ')}${r.stay.length > 3 ? ` and ${r.stay.length - 3} more` : ''} ${r.stay.length === 1 ? 'stays' : 'stay'}, because many files are missing at the new place. `
+              : '') +
+            $('#say p').textContent;
         } catch (x) {
           d.querySelector('.said').textContent = dot(x.message);
         }
@@ -493,14 +503,48 @@ function comeHome() {
     new Map([...boxes].sort((a, b) => ROOMS.indexOf(room[a.room]) - ROOMS.indexOf(room[b.room]) || a.i - b.i).map((b, i) => [b, i * 8])),
   );
 }
-function offer(btn) {
-  const r =
-      Object.keys(LIVE.moved).length &&
-      ['photos', 'learning', 'papers', 'college', 'projects', 'work'].map(id => room[id]).find(r => waiting(r).length),
+function offer(btn, main) {
+  const any = Object.keys(LIVE.moved).length,
+    r = ['photos', 'learning', 'papers', 'college', 'projects', 'work'].map(id => room[id]).find(r => waiting(r).length),
     f = first();
-  if (r) btn(`Move ${r.name} for real`, () => goRoom(r));
-  else if (old().length) btn('Sweep up', sweepUp);
-  else if (f) btn(`Move ${f.label} for real`, () => go(f));
+  if (!any && f) btn('Try one folder first', () => go(f));
+  if (r) btn(any ? `Move ${r.name} for real` : `Start with ${r.name} (${many(waiting(r).length, 'folder')})`, () => goRoom(r), main);
+  else if (old().length) btn('Tidy the old folders', sweepUp, main);
+}
+// ---- somebody who only wants to move one project, with its chats ----
+const talks = b => Object.values(b.chats ?? {}).reduce((a, n) => a + n, 0),
+  projects1 = () => boxes.filter(b => b.room === 'projects' && movable(b) && !LIVE.moved[b.path]);
+function pickOne() {
+  if (S.busy || T.busy) return;
+  const h = el('h2', '', 'Which project?'),
+    rows = el('div', 'rows'),
+    acts = el('div', 'acts');
+  h.id = 'door-title';
+  for (const b of projects1().sort((a, b) => talks(b) - talks(a) || b.t - a.t)) {
+    const e = el('button', 'one pick'),
+      t = el('span', 'txt'),
+      n = talks(b);
+    t.append(el('b', '', b.label), el('code', '', b.path));
+    e.append(t, el('em', '', n ? many(n, 'AI chat') : ''));
+    e.onclick = () => {
+      door.close();
+      go(b);
+    };
+    rows.append(e);
+  }
+  acts.append(button(['Close', () => door.close(), true]));
+  door.replaceChildren(
+    h,
+    el(
+      'p',
+      'said',
+      'Its AI chats come along, and you can put it back. Projects you used lately are not in the list: they stay where they are.',
+    ),
+    rows,
+    acts,
+  );
+  door.showModal();
+  rows.scrollTop = 0;
 }
 function mark() {
   body.classList.add('live');
@@ -518,11 +562,11 @@ function mark() {
   if (LIVE.waiting.n)
     note.append(
       button([
-        `Free ${size(LIVE.waiting.bytes)} on the old drive`,
+        copies1(),
         () => {
           if (!S.busy && !T.busy) letGo();
         },
       ]),
     );
-  if (old().length && ROOMS.some(r => waiting(r).length)) note.append(button(['Sweep up', sweepUp]));
+  if (old().length && ROOMS.some(r => waiting(r).length)) note.append(button(['Tidy the old folders', sweepUp]));
 }

@@ -1971,12 +1971,11 @@ button.thing1:hover {
   display: block;
   font: 600 23px/1.1 var(--sign);
   letter-spacing: -0.01em;
-  padding-right: 32px;
-  min-height: 40px;
+  white-space: nowrap;
 }
 .foot em {
-  display: block;
-  font: 400 13px/1.2 var(--text);
+  margin-left: 5px;
+  font: 400 12.5px/1.2 var(--text);
   letter-spacing: 0;
   color: var(--soft);
 }
@@ -1990,14 +1989,9 @@ button.thing1:hover {
   color: var(--soft);
   display: block;
 }
-.foot .tick {
-  position: absolute;
-  right: 0;
-  top: 10px;
-}
 .unit {
   position: absolute;
-  bottom: 0;
+  bottom: -5px;
   left: 0;
   font-size: 12.5px;
   color: var(--soft);
@@ -2487,4 +2481,118 @@ body {
 }
 #settings .row p + button {
   margin-top: 8px;
+}
+.foot .goes {
+  position: relative;
+  display: block;
+  margin: 5px 0 8px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  padding: 3px 9px 3px 24px;
+  font: 600 12.5px/1.3 var(--text);
+  white-space: nowrap;
+}
+.foot .goes::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border: 1.8px solid var(--ink);
+  border-radius: 50%;
+}
+.foot .goes[aria-pressed='true'],
+.foot .goes[aria-pressed='mixed'] {
+  background: var(--ink);
+  color: #fff;
+}
+.foot .goes[aria-pressed='true']::before,
+.foot .goes[aria-pressed='mixed']::before {
+  top: 6px;
+  width: 8px;
+  height: 9px;
+  border-color: #fff;
+  border-top-width: 3.5px;
+  border-radius: 1px 1px 3px 3px;
+}
+.own1 {
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  cursor: default;
+  border-left: 6px solid var(--c);
+  padding-left: 12px;
+}
+.own1 button,
+.sheet .rows .own1 button {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  padding: 5px 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.own1 button:hover {
+  background: #e6f0f7;
+}
+.pick {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  grid-template-columns: 1fr auto;
+}
+#acts .quiet {
+  border-color: transparent;
+  padding-inline: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#run h3 {
+  font: 600 21px/1.2 var(--sign);
+  margin: 6px 0 13px;
+}
+#run .will {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#run .step1 {
+  display: grid;
+  grid-template-columns: 50px 1fr;
+  gap: 15px;
+  align-items: center;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 13px 16px 13px 14px;
+}
+#run .step1 svg {
+  width: 50px;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#run .step1 b {
+  display: block;
+  font: 600 17.5px/1.2 var(--sign);
+}
+#run .step1 span {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--soft);
+}
+@media (max-height: 740px) {
+  #run h3 {
+    font-size: 18px;
+    margin: 2px 0 8px;
+  }
+  #run .will {
+    gap: 8px;
+  }
+  #run .step1 {
+    padding: 8px 13px;
+  }
 }

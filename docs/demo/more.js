@@ -108,7 +108,7 @@ async function look(first) {
   $('#note').textContent = '';
   $('#acts').replaceChildren();
   $('#say h2').textContent = 'Looking at your PC';
-  $('#say p').textContent = 'Names, sizes and dates only. Nothing is opened or changed.';
+  $('#say p').textContent = 'I read names, sizes and dates. Nothing is changed.';
   $('#glass').hidden = false;
   try {
     const d = await ask('look');
@@ -157,12 +157,13 @@ async function arrive(leave) {
     await wait(500);
     comeHome();
     await catchUp();
-  }
+  } else await catchUp(); // the bin may still be full from the last time
   $('#acts .main')?.focus({ preventScroll: true, focusVisible: false });
   if (d.shelves?.length)
     $('#say p').textContent =
       `An older version had put ${d.shelves.length === 1 ? 'one of my own shelves' : `${d.shelves.length} of my own shelves`} in the wrong place (${d.shelves.join(', ')}). ${d.shelves.length === 1 ? 'It is' : 'They are'} back, with everything in ${d.shelves.length === 1 ? 'it' : 'them'}. ` +
       $('#say p').textContent;
+  if (d.held?.length) $('#say p').textContent = d.held.map(dot).join(' ') + ' ' + $('#say p').textContent;
   if (d.repaired) $('#say p').textContent = `The last move was cut off, so I put ${d.repaired} back. ` + $('#say p').textContent;
 }
 
@@ -313,7 +314,7 @@ function settings(key) {
       busy(async () => {
         const d = await ask('key', { key: code.input.value });
         INFO = { ...INFO, ...d };
-        settings();
+        if (sheet.open) settings();
       }),
     ]);
   const plan =
@@ -370,7 +371,7 @@ function settings(key) {
                 } finally {
                   await lookOld();
                 }
-                settings();
+                if (sheet.open) settings();
               }),
             ]),
           ),
@@ -395,7 +396,7 @@ function settings(key) {
               busy(async () => {
                 YARD = await ask('unyard');
                 await catchUp();
-                settings();
+                if (sheet.open) settings();
               }),
             ]),
           ),
@@ -413,7 +414,7 @@ function settings(key) {
                     busy(async () => {
                       again((await ask('unname')).look);
                       await catchUp();
-                      settings();
+                      if (sheet.open) settings();
                     }),
                   ]),
                 ]
@@ -444,7 +445,7 @@ function settings(key) {
             ]),
           ),
         ]
-      : lived()
+      : boxes.length
         ? [
             row(
               'Clean out',
@@ -461,7 +462,7 @@ function settings(key) {
         : []),
     row(
       'Your version',
-      el('p', '', `Moving Day ${INFO.version ?? ''}.${INFO.old ? ' It is older than six weeks, so there may be a newer one.' : ''}`),
+      el('p', '', `Moving Day ${INFO.version ?? ''}.${INFO.old ? ' It is more than a week old, so there may be a newer one.' : ''}`),
       ...(INFO.site ? [to('Is there a newer version?', 'update')] : []),
       ...plan,
     ),
@@ -482,7 +483,7 @@ function settings(key) {
       el(
         'p',
         '',
-        'Moving Day never goes online. It reads names, sizes and dates of folders, the title in a README to suggest a name, and compares files of the same size to find doubles. In the records of Claude, Codex, Copilot, Cline and T3 Code it reads only which folder a chat belongs to.',
+        'Moving Day never goes online. It reads names, sizes and dates of folders, the title in a README to suggest a name, and which folder a chat belongs to. Only the clean-out opens more: it compares files of the same size, looks into ZIP files, and reads which files Python installed, so that nothing of yours is thrown out. In a chat it only looks for the folder it belongs to.',
       ),
     ),
     say,

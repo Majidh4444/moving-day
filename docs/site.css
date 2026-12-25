@@ -73,7 +73,21 @@ h2 {
   margin: 14px 0 0;
 }
 .hero {
-  padding: 44px 0 52px;
+  padding: 40px 0 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 44px;
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(42px, 5.1vw, 68px);
+}
+.house {
+  width: 100%;
+  height: auto;
+}
+.hero .next {
+  grid-column: 1 / -1;
 }
 .buttons {
   display: flex;
@@ -104,6 +118,13 @@ h2 {
 .try:hover {
   background: rgb(255 255 255 / 0.5);
 }
+.get.second {
+  background: none;
+  color: var(--ink);
+}
+.get.second:hover {
+  background: rgb(255 255 255 / 0.5);
+}
 .small {
   padding: 8px 18px;
   font-size: 16px;
@@ -130,8 +151,26 @@ summary:focus-visible {
 .chats,
 .safe,
 .ask,
+.start,
 .steps {
   padding: 96px 0 0;
+}
+.lost {
+  padding-top: 34px;
+}
+.lost h1 {
+  font-size: clamp(38px, 5.4vw, 72px);
+  max-width: 18ch;
+}
+.lost .steps,
+.lost .ask {
+  padding-top: 64px;
+}
+.lost .steps p {
+  padding-right: 6px;
+}
+.lost .row {
+  grid-template-columns: auto minmax(20px, 1fr) auto;
 }
 .steps ol {
   list-style: none;
@@ -437,7 +476,15 @@ footer {
   #try video {
     display: block;
   }
-  .hero .try {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .hero .get.second {
+    background: var(--ink);
+    color: #fff;
+  }
+  .hero .buttons:has(.get) .get-demo {
     display: none;
   }
   .wide {
@@ -462,8 +509,19 @@ footer {
   .chats,
   .safe,
   .ask,
+  .start,
   .steps {
     padding-top: 68px;
+  }
+  .lost .row {
+    grid-template-columns: auto minmax(12px, 1fr) auto;
+    font-size: 13px;
+  }
+  .lost .row .crate,
+  .lost .row .chat {
+    padding-left: 7px;
+    padding-right: 7px;
+    font-size: 13px;
   }
   .row {
     grid-template-columns: 8.4em 1fr 8.4em;

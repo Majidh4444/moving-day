@@ -6,7 +6,7 @@ const YZ = [
   ['Installers', 'Setup files, in one folder', '#43c59a'],
   ['Family', 'Folders of other people, untouched', '#ff8fb8'],
   ['room', 'Into your house', '#ffc933'],
-  ['hide', 'Hidden. Programs still find them here', '#c2d3e0'],
+  ['hide', 'They stay at their address, and programs still find them', '#c2d3e0'],
 ];
 SCENES.yard = {
   open() {
@@ -23,11 +23,11 @@ SCENES.yard = {
     words3(
       [
         `This is how drive ${yardOf()} will look`,
-        `Drag a folder to another place, or click it.${q ? ` ${q === 1 ? 'One is' : `${q} are`} marked with a question mark: whose ${q === 1 ? 'is it' : 'are they'}?` : ''} Nothing gets deleted, and old addresses keep working.`,
+        `Drag a folder to another place, or click it. ${Y.list.some(x => x.tool) ? 'Folders of programs stay, because the programs look for them there.' : ''}${q ? ` ${q === 1 ? 'One is' : `${q} are`} marked with a question mark: whose ${q === 1 ? 'is it' : 'are they'}?` : ''} Nothing gets deleted, and old addresses keep working.`,
       ],
       [
         ['Back to the house', leaveScene],
-        [n ? 'Make it so' : 'Leave them here', settle2, true],
+        [n ? 'Do it' : 'Leave them here', settle2, true],
       ],
     );
   },
@@ -66,7 +66,7 @@ function lay() {
         fillSight();
       };
       h.append(i);
-    } else h.textContent = z === 'room' ? 'Your house' : 'Out of sight';
+    } else h.textContent = z === 'room' ? 'Your house' : 'Hidden in Explorer';
     e.append(h, el('small', '', what));
     low.append(e);
   }
@@ -137,7 +137,15 @@ function place1(x) {
     el(
       'small',
       '',
-      x.ask && x.to === 'stay' ? 'Whose is it?' : z === 'room' ? `into ${room[x.to].name}` : x.to !== 'stay' && !x.files ? 'empty' : '',
+      x.ask && x.to === 'stay'
+        ? 'Whose is it?'
+        : x.tool
+          ? 'a program'
+          : z === 'room'
+            ? `into ${room[x.to].name}`
+            : x.to !== 'stay' && !x.files
+              ? 'empty'
+              : '',
     ),
   );
   x.el.classList.toggle('ask', x.ask && x.to === 'stay');
@@ -161,7 +169,7 @@ function whose(x) {
     say = el(
       'p',
       'said',
-      `${x.path}. ${x.tool ? 'A program looks for it at this address, so it can stay in sight or be hidden, but not move.' : `${many(x.files, 'file')}${x.files >= 4000 ? ' or more' : ''}, ${size(x.bytes)}.`}`,
+      `${x.path}. ${x.tool ? 'A program looks for it at this address, so it cannot move. If you hide it in Explorer, the program still finds it.' : `${many(x.files, 'file')}${x.files >= 4000 ? ' or more' : ''}, ${size(x.bytes)}.`}`,
     ),
     doors = el('div', 'doors'),
     acts = el('div', 'acts');
@@ -181,7 +189,7 @@ function whose(x) {
   if (!x.tool) {
     for (const [g, , c] of YZ.slice(0, 2)) add(GROUP[g], c, g);
   }
-  add('Hide it', '#c2d3e0', 'hide');
+  add('Hide it in Explorer', '#c2d3e0', 'hide');
   if (!x.tool) for (const r of ROOMS) add(r.name, r.c, r.id);
   acts.append(
     button([

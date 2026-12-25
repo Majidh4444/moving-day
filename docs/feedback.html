@@ -12,7 +12,7 @@
 <main class="talk">
 <form id="form">
   <h1 id="title">Tell me how it went</h1>
-  <p class="lead" id="lead">Three questions, about one minute. The answers decide what gets better next.</p>
+  <p class="lead" id="lead">About one minute, and you can leave out any question. The answers decide what gets better next.</p>
   <fieldset data-for="how"><legend>Did it tidy your PC?</legend>
     <label><input type="radio" name="tidy" value="Yes"><span>Yes</span></label>
     <label><input type="radio" name="tidy" value="Partly"><span>Partly</span></label>
@@ -29,6 +29,12 @@
     <label><input type="radio" name="gone" value="Very disappointed"><span>I’d be very disappointed</span></label>
     <label><input type="radio" name="gone" value="A little disappointed"><span>A little disappointed</span></label>
     <label><input type="radio" name="gone" value="Not disappointed"><span>I would not mind</span></label>
+  </fieldset>
+  <fieldset data-for="how"><legend>What would you pay for, once?</legend>
+    <label><input type="radio" name="pay" value="Projects that move with their AI chats"><span>Projects move with their AI chats</span></label>
+    <label><input type="radio" name="pay" value="A PC that stays tidy by itself"><span>It stays tidy by itself</span></label>
+    <label><input type="radio" name="pay" value="Moving into a new laptop"><span>Moving into a new laptop</span></label>
+    <label><input type="radio" name="pay" value="None of these"><span>None of these</span></label>
   </fieldset>
   <fieldset data-for="problem" hidden><legend>Where did it go wrong?</legend>
     <label><input type="radio" name="step" value="A wrong room"><span>A wrong room</span></label>
