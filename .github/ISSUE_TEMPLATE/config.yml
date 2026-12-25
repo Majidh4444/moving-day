@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Something is not safe
+    url: https://github.com/Majidh4444/moving-day/security/advisories/new
+    about: Tell me privately, so that nobody can use it against others.

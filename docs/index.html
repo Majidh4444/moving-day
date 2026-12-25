@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving Day: turn the mess on your PC into a house</title>
+<meta name="description" content="A Windows app that tidies your PC in four steps: folders move into rooms, get clear names, and the clutter goes out. Your Claude and Codex chats move along.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://majidh4444.github.io/moving-day/"><meta property="og:title" content="Moving Day"><meta property="og:description" content="Turn the mess on your PC into a house. Your AI chats move along."><meta property="og:image" content="https://majidh4444.github.io/moving-day/share.png"><meta property="og:image:alt" content="A messy pile of boxes on the left, a tidy house with six rooms on the right"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><a class="name" href="#top"><img src="icon.png" alt="" width="30" height="30">Moving Day</a><a class="get small" href="https://github.com/Majidh4444/moving-day/releases/latest/download/MovingDay-Setup.exe">Download</a></header>
+<main id="top">
+<section class="hero">
+  <h1>Turn the mess on your PC into a house</h1>
+  <p class="lead">Your folders move into rooms, get names that say what is inside, and the clutter goes out. You press the buttons, and your Claude and Codex chats move along.</p>
+  <p class="buttons"><a class="get" href="https://github.com/Majidh4444/moving-day/releases/latest/download/MovingDay-Setup.exe">Download for Windows</a><a class="try" href="#try">Try it on a made-up PC</a></p>
+  <p class="fine">Free during early access. 2.3 MB, Windows 10 and 11, no account.</p>
+</section>
+<section id="try" aria-label="Try it">
+  <iframe src="demo/index.html#now" title="Moving Day with a made-up PC" loading="lazy"></iframe>
+  <video src="movingday.mp4" poster="share.png" autoplay muted loop playsinline controls></video>
+  <p class="fine wide">This is the real app with the folders of Alex, who does not exist. Click anything.</p>
+</section>
+<section class="steps">
+  <h2>Four steps, and you see each one</h2>
+  <ol>
+    <li><h3>Move</h3><p>Every folder is a box. Photos, projects, papers and the rest get a room of their own.</p><div class="pic"><span class="crate">Goa trip</span><i></i><span class="room" style="--c:#ffc72e">Photos</span></div></li>
+    <li><h3>Name</h3><p>It reads the old name and the README, and suggests a better one. You can change it first.</p><div class="pic"><s>proj_final2</s><i></i><span class="tag">Expense tracker</span></div></li>
+    <li><h3>Clean</h3><p>Old project parts, double photos and empty folders go into a bin. Nothing is deleted until you empty it.</p><div class="pic"><span class="bit"></span><span class="bit b"></span><span class="bit c"></span><i></i><span class="bin"></span></div></li>
+    <li><h3>Home</h3><p>Switch on the lights, look at what you did, and save the picture for your friends.</p><div class="pic night"><span class="win"></span><span class="win"></span><span class="win"></span></div></li>
+  </ol>
+</section>
+<section class="chats">
+  <h2>Move a project by hand, and its AI chats disappear from the list</h2>
+  <p class="lead">Claude Code files your chats under the address of the project folder. Move the folder, and it looks in the wrong place. Moving Day moves both.</p>
+  <div class="roads">
+    <div class="road"><h3>By hand</h3><div class="row"><span class="crate">chat-app</span><i></i><span class="crate">chat-app</span></div><div class="row"><span class="chat">2 Claude chats</span><i class="cut"></i><span class="chat none">0 chats</span></div></div>
+    <div class="road good"><h3>With Moving Day</h3><div class="row"><span class="crate">chat-app</span><i></i><span class="crate">chat-app</span></div><div class="row"><span class="chat">2 Claude chats</span><i></i><span class="chat">2 Claude chats</span></div></div>
+  </div>
+  <p>Codex chats keep opening through the link at the old address, and VS Code gets back what it remembers about the folder.</p>
+</section>
+<section class="safe">
+  <h2>What happens to your files</h2>
+  <dl>
+    <div><dt>Nothing moves until you press the button</dt><dd>First you see the plan. Every box shows its address now and its new one, and you can send it to another room.</dd></div>
+    <div><dt>You can put everything back</dt><dd>One folder or a whole room, today or next month, and the old names too. Changes you made in between stay.</dd></div>
+    <div><dt>Only one button deletes for good</dt><dd>What you clean out waits in a bin. You can take it all back out, until you press “Empty the bin”.</dd></div>
+    <div><dt>A double file is really double</dt><dd>Moving Day compares every byte before one of two equal files goes, and once more before it deletes it.</dd></div>
+    <div><dt>Old addresses keep working</dt><dd>A hidden link stays behind, so shortcuts and programs still find the folder.</dd></div>
+    <div><dt>If the power goes out, it repairs the move</dt><dd>Every step is written down before it happens. The next start puts a half-moved folder back.</dd></div>
+    <div><dt>To another drive, it copies first</dt><dd>Every byte is compared, and the original stays until you let it go.</dd></div>
+    <div><dt>It never goes online</dt><dd>Moving Day looks at your folders on your PC. Nobody else sees them. <a href="privacy.html">Privacy</a></dd></div>
+  </dl>
+</section>
+<section class="ask">
+  <h2>Good to know</h2>
+  <details><summary>Windows says it protected my PC. Is that normal?</summary><p>Yes, for now. Moving Day is new and not signed yet, so Windows does not know it. Choose “More info”, then “Run anyway”. To be sure that you have the real file, compare its SHA-256: <code>cd7ce27a9d0fd636eb8abaa7963fd1c9f9e4eb082552820544b02f19b926a747</code></p><p>On some new PCs, Windows uses Smart App Control. It does not let unsigned apps start at all, and there is no button to go on. Please don’t switch it off for Moving Day: a signed version is planned.</p></details>
+  <details><summary>What does it leave alone?</summary><p>Windows, your programs, folders that OneDrive, Dropbox or another sync program looks after, and projects you worked on in the last weeks. If it is not sure about a folder, it puts a question mark on it and asks you.</p></details>
+  <details><summary>Which AI chats can move?</summary><p>Claude Code, in the terminal and in VS Code. Codex chats stay where they are and keep working through the link. Folders with Cline, T3 Code or Copilot command line chats do not move yet, so that nothing gets lost. Copilot chats inside VS Code come along, but this is the newest part: check them after the move.</p></details>
+  <details><summary>What will it cost?</summary><p>Sorting, moving, naming and cleaning stay free. Later, moving projects together with their AI chats will be part of a paid version. Putting folders back will always be free.</p></details>
+  <details><summary>How do I remove it?</summary><p>In Windows Settings, under Apps. Your folders stay where they are, and the links keep working.</p></details>
+</section>
+</main>
+<footer><a href="update.html">Moving Day 1.3.0</a><a href="feedback.html">Tell me how it went</a><a href="https://github.com/Majidh4444/moving-day/issues">Questions and problems</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
+</body>
+</html>
