@@ -82,6 +82,7 @@ h2 {
   margin: 30px 0 0;
 }
 .get,
+.get-demo,
 .try {
   display: inline-block;
   padding: 14px 26px;
@@ -91,11 +92,13 @@ h2 {
   text-decoration: none;
   color: var(--ink);
 }
-.get {
+.get,
+.get-demo {
   background: var(--ink);
   color: #fff;
 }
-.get:hover {
+.get:hover,
+.get-demo:hover {
   background: #2b3f69;
 }
 .try:hover {
@@ -603,4 +606,14 @@ textarea {
   .letter {
     position: static;
   }
+}
+
+.fine.pause {
+  font-weight: 600;
+}
+.lead.stop {
+  padding: 18px 22px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #ffe9a8;
 }

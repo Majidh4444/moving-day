@@ -4,7 +4,9 @@
 
 [![A PC before and after Moving Day](docs/share.png)](https://majidh4444.github.io/moving-day/)
 
-### [Download for Windows](https://github.com/Majidh4444/moving-day/releases/latest/download/MovingDay-Setup.exe) · [Try it on a made-up PC](https://majidh4444.github.io/moving-day/#try) · [Tell me how it went](https://majidh4444.github.io/moving-day/feedback.html)
+### [Try it on a made-up PC](https://majidh4444.github.io/moving-day/#try) · [Tell me how it went](https://majidh4444.github.io/moving-day/feedback.html)
+
+**A safer version comes later today. Until then, try it here in your browser.**
 
 2.3 MB, Windows 10 and 11, no account, no administrator rights.
 
